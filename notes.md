@@ -938,7 +938,31 @@ WebSockets are stateful. The server must keep track of every active connection i
 HTTP has a Request-Response communication; it's a one-way, at-a-time flow, whereas WebSockets allow asynchronous two-way communication. 
 WebSockets starts as a standard HTTP request. To establish a connection, the client sends an "Upgrade" header to the server. If the server supports the protocol, it responds with an HTTP 101 status code (Switching Protocols). Once  successful, the TCP connection remains open, and both parties can send data at any time.
 
+The WebSocket doesn't get its own server or its own port. `peerProxy.js` grabs
+the HTTP server object that `app.listen()` returns and listens for its
+`upgrade` event. The `ws` package gets created with `{ noServer: true }` and
+you hand it the upgrade yourself. So HTTP and WebSocket share one port. That's
+why Caddy needed no extra config
 
+Vite needs its own proxy rule for `/ws`, and this one can't be a plain string
+like the `/api` rule is. It has to be an object with `ws: true`. Otherwise the
+upgrade request gets proxied as normal HTTP, the connection never establishes,
+and it looks like your server is broken when it isn't. This only matters in
+development, since in production the service serves the frontend itself and
+there's no proxy involved.
+
+The client has to pick its protocol from the page instead of hardcoding it:
+`window.location.protocol === 'https:' ? 'wss' : 'ws'`. If you hardcode `ws://`
+it works fine on localhost and then breaks the moment you deploy, because a
+page served over HTTPS isn't allowed to open an insecure socket.
+
+The server keeps its connections in a plain array and loops over it to
+broadcast. That array lives in one process's memory, which is the actual
+reason a second server instance wouldn't know about the first one's clients.
+
+For debugging: DevTools, Network tab, WS filter, click the connection, then
+Messages. You see every frame going each direction as it happens. Much better
+than adding console.logs.
 
 
 ## Technology Stack 
