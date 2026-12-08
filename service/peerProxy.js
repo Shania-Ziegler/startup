@@ -14,7 +14,6 @@ async function peerProxy(httpServer) {
   socketServer.on('connection', (socket) => {
     socket.isAlive = true;
 
-   
     socket.on('message', (data) => {
       const text = data.toString();
       let event;
@@ -26,10 +25,17 @@ async function peerProxy(httpServer) {
       if (!event || typeof event.name !== 'string' || typeof event.action !== 'string') {
         return;
       }
+      if (event.name.length > 40 || event.action.length > 120) {
+        return;
+      }
 
       socketServer.clients.forEach((client) => {
         if (client !== socket && client.readyState === WebSocket.OPEN) {
-          client.send(text);
+          try {
+            client.send(text);
+          } catch (err) {
+            console.error('Could not send to a peer:', err.message);
+          }
         }
       });
     });

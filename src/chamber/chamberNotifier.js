@@ -1,6 +1,7 @@
 const RECONNECT_INTERVAL = 3000;
 
 const handlers = [];
+const outbox = [];
 let socket = null;
 let reconnectTimer = null;
 
@@ -10,6 +11,13 @@ function now() {
 
 function broadcast(event) {
   for (const handler of handlers) handler(event);
+}
+
+function flushOutbox() {
+  if (!socket || socket.readyState !== WebSocket.OPEN) return;
+  while (outbox.length) {
+    socket.send(JSON.stringify(outbox.shift()));
+  }
 }
 
 function scheduleReconnect() {
@@ -28,6 +36,7 @@ function connect() {
 
   socket.onopen = () => {
     broadcast({ name: 'The Sanctuary', action: 'is listening for other players', at: now() });
+    flushOutbox();
   };
 
   socket.onmessage = async (message) => {
@@ -42,7 +51,8 @@ function connect() {
     }
   };
 
-  socket.onclose = () => {
+  socket.onclose = (event) => {
+    if (socket !== event.target) return;
     socket = null;
     if (handlers.length) scheduleReconnect();
   };
@@ -79,8 +89,7 @@ export const ChamberNotifier = {
   announce(name, action) {
     const event = { name, action, at: now() };
     broadcast(event);
-    if (socket && socket.readyState === WebSocket.OPEN) {
-      socket.send(JSON.stringify(event));
-    }
+    outbox.push(event);
+    flushOutbox();
   },
 };
