@@ -785,6 +785,40 @@ s	DotAll	Allows . to match newline characters (\n).
 u	Unicode	Enables full Unicode support and handles surrogate pairs.
 y	Sticky	Matches only from the index indicated by the lastIndex property.
 
+When using the global (g) or sticky (y) flags with exec() or test(), the RegExp object maintains state in the lastIndex property
+
+WARNING Reusing the same global regex instance on different strings without resetting lastIndex = 0 can give unexpected results
+
+
+Assertions 
+These are often called lookarounds they are zero-width tests that match a position in the text rather than actual characters. 
+They are necessary when you need to match a pattern based on its context—what comes before or after it—without including that context in the match result.
+
+There's a few groups:
+Positive Lookahead: Matches a group after the main expression without including it in the result.
+Example:
+/\d+(?=%)/ matches "100" in "100%".
+
+Negative Lookahead ((?!...)): Matches only if the main expression is not followed by the group.
+Example:
+/\d+(?!%)/ matches "100" in "100 dollars"
+Positive Lookbehind ((?<=...)): Matches a group before the main expression.
+Example:
+/(?<=\$)\d+/ matches "100" in "$100".
+Negative Lookbehind ((?<!...)): Matches only if the main expression is not preceded by the group.
+Example:
+/(?<!\$)\d+/ matches "100" in "€100".
+
+Capturing Groups/Backreferences
+Capturing Groups () Parantheses here create a group which can be accessed later
+Named Capturing Groups - Assigns a name to a group for easier access via the groups property result
+
+Non-capturing Groups (?:...): Groups characters for quantification or alternation but does not "remember" the match, improving performance.
+
+Backreferences (\n) - Refers back to a previously captured group within the same regex
+
+
+
 ## 502 errors (deployment)
 
 A 502 means Caddy got my request but the Node service behind it did not answer.
