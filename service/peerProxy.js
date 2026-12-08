@@ -1,6 +1,6 @@
 const { WebSocketServer, WebSocket } = require('ws');
 
-const HEARTBEAT_INTERVAL = 10000;
+const HEARTBEAT_MS = 10000;
 
 async function peerProxy(httpServer) {
   const socketServer = new WebSocketServer({ noServer: true });
@@ -14,9 +14,19 @@ async function peerProxy(httpServer) {
   socketServer.on('connection', (socket) => {
     socket.isAlive = true;
 
-    // Pass each message on to every other user. sender skipped as thats sent locally
+   
     socket.on('message', (data) => {
       const text = data.toString();
+      let event;
+      try {
+        event = JSON.parse(text);
+      } catch {
+        return;
+      }
+      if (!event || typeof event.name !== 'string' || typeof event.action !== 'string') {
+        return;
+      }
+
       socketServer.clients.forEach((client) => {
         if (client !== socket && client.readyState === WebSocket.OPEN) {
           client.send(text);
@@ -28,7 +38,8 @@ async function peerProxy(httpServer) {
       socket.isAlive = true;
     });
 
-    socket.on('error', () => {
+    socket.on('error', (err) => {
+      console.error('Peer socket error:', err.message);
     });
   });
 
@@ -41,7 +52,7 @@ async function peerProxy(httpServer) {
       client.isAlive = false;
       client.ping();
     });
-  }, HEARTBEAT_INTERVAL);
+  }, HEARTBEAT_MS);
 
   socketServer.on('close', () => clearInterval(heartbeat));
 

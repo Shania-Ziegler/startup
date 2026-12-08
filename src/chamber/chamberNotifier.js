@@ -22,7 +22,7 @@ function scheduleReconnect() {
 
 function connect() {
   if (socket || typeof window === 'undefined') return;
-  
+
   const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
   socket = new WebSocket(`${protocol}://${window.location.host}/ws`);
 
