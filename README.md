@@ -149,13 +149,13 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 - [x] **Stores data in MongoDB** - `service/database.js` connects to a MongoDB Atlas cluster and pings it on startup, so a bad connection string fails right away instead of on the first request. Application data is in two collections: `progress` holds each player's chamber progress, best scores, and discovered controls, and `activity` holds the player feed. `service/index.js` no longer keeps anything in memory, so progress survives a server restart or redeploy. `saveProgress` upserts on username and stores a precomputed `solved` count alongside the document, which lets `getLeaderboard` be a single sorted indexed query rather than reading every doc. Incoming progress keys are validated against the real chamber ids in `service/chambers.json`, which is generated from the game content and checked by a script so the two can never go out of sync. Credentials come from environment variables (`MONGO_HOSTNAME`, `MONGO_USERNAME`, `MONGO_PASSWORD`), loaded in development from `service/.env` with dotenv. That file is gitignored and not committed.
 - [x] **Stores credentials in MongoDB** - The `user` collection holds each account as `{ username, password, token }`, with a unique index on `username`. Passwords are hashed with `bcrypt.hash(password, 10)` before insert and only checked with `bcrypt.compare`, so the plaintext is never stored. Login writes a fresh UUID auth token to the user document and returns it in an `httpOnly`, `secure`, `sameSite: strict` cookie; logout `$unset`s it. The `verifyAuth` middle looks the token up with `getUserByToken` on every protected request and returns 401 if no user matches, so authorization is checked against the database rather than any in-memory session.
 
-## 🚀 WebSocket deliverable 
+## 🚀 WebSocket deliverable
 
 For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
 
-- [ ] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
-- [ ] **Backend listens for WebSocket connection** - I did not complete this part of the deliverable.
-- [ ] **Frontend makes WebSocket connection** - I did not complete this part of the deliverable.
-- [ ] **Data sent over WebSocket connection** - I did not complete this part of the deliverable.
-- [ ] **WebSocket data displayed** - I did not complete this part of the deliverable.
-- [ ] **Application is fully functional** - I did not complete this part of the deliverable.
+- [x] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
+- [x] **Backend listens for WebSocket connection** - Handled in `service/peerProxy.js`, attached to the existing HTTP server both share port 4000.
+- [x] **Frontend makes WebSocket connection** - Handled in `src/chamber/chamberNotifier.js`
+- [x] **Data sent over WebSocket connection** - JSON chamber events, forwarded to every other player.
+- [x] **WebSocket data displayed** - Shown in the live  feed in `src/chamber/players.jsx`.
+- [x] **Application is fully functional** - No mocks left. The fake timer feed and the placeholder player are gone. 
