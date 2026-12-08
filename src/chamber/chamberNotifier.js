@@ -4,39 +4,57 @@ const handlers = [];
 let socket = null;
 let reconnectTimer = null;
 
+function now() {
+  return new Date().toLocaleTimeString();
+}
+
 function broadcast(event) {
   for (const handler of handlers) handler(event);
 }
 
-function connect() {
-  if (socket || typeof window === 'undefined') return;
+function scheduleReconnect() {
+  if (reconnectTimer) return;
+  reconnectTimer = setTimeout(() => {
+    reconnectTimer = null;
+    connect();
+  }, RECONNECT_INTERVAL);
 }
 
-const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
-socket = new WebSocket('${protocol}://${window.location.host/ws');
+function connect() {
+  if (socket || typeof window === 'undefined') return;
+  
+  const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
+  socket = new WebSocket(`${protocol}://${window.location.host}/ws`);
 
-socket.onopen = () => {
-  broadcast({ name: 'The Sanctuary', action: 'is listening for other players', at: now() });
-};
+  socket.onopen = () => {
+    broadcast({ name: 'The Sanctuary', action: 'is listening for other players', at: now() });
+  };
 
-socket.onmessage = async (message) => {
-  try {
-    const text = typeof message.data == 'string' ? message.data : await message.data.text();
-    const event = JSON.parse(text);
-    if (event && typeof event.name == 'string' && typeof event.action == 'string') {
-      broadcast({ name: event.name, action: event.action, at: event.at || now() });
+  socket.onmessage = async (message) => {
+    try {
+      const text = typeof message.data === 'string' ? message.data : await message.data.text();
+      const event = JSON.parse(text);
+      if (event && typeof event.name === 'string' && typeof event.action === 'string') {
+        broadcast({ name: event.name, action: event.action, at: event.at || now() });
+      }
+    } catch (error) {
+      console.error('Could not read a chamber event:', error);
     }
-  } catch (error) {
-    console.error('Could not read a chamber event:', error);
-  }
-};
+  };
 
-socket.onerror = () => {
+  socket.onclose = () => {
+    socket = null;
+    if (handlers.length) scheduleReconnect();
+  };
 
-};
+  socket.onerror = (error) => {
+    console.error('Chamber socket error:', error);
+  };
+}
 
 function disconnect() {
   if (reconnectTimer) {
+    clearTimeout(reconnectTimer);
     reconnectTimer = null;
   }
   if (socket) {
@@ -44,11 +62,6 @@ function disconnect() {
     socket = null;
     closing.close();
   }
-}
-
-
-function now() {
-  return new Date().toLocaleTimeString();
 }
 
 export const ChamberNotifier = {
