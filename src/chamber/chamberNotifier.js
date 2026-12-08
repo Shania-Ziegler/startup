@@ -31,7 +31,7 @@ socket.onmessage = async (message) => {
   }
 };
 
-socket.oneerror = () => {
+socket.onerror = () => {
 
 };
 
