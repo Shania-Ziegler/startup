@@ -817,7 +817,12 @@ Non-capturing Groups (?:...): Groups characters for quantification or alternatio
 
 Backreferences (\n) - Refers back to a previously captured group within the same regex
 
+A variadic function is a function that accepts an indefinite number of arguments it's the description of a function  rest is like the tool/syntax used to achieve that behavior 
 
+Rest gathers multiple arguments into arrays 
+
+Spread does the opposite of rest. It take an object that is iterable (e.g. array or string) and expands, or spreads, it into a function's parameters. 
+The spread operator creates a shallow copy of an object or array.
 
 ## 502 errors (deployment)
 
@@ -1018,6 +1023,33 @@ For debugging: DevTools, Network tab, WS filter, click the connection, then
 Messages. You see every frame going each direction as it happens. Much better
 than adding console.logs.
 
+## Security 
+
+Some key concepts I want to note down
+
+Attack Surface & Vector: The "surface" is all exposed parts an attacker can touch (ports, endpoints); the "vector" is the method they use to get in.
+Input Sanitization: Never trust user input. "Clean" data to prevent Injection (SQL) and Cross-Site Scripting (XSS).
+Defense in Depth (Layered Security): Don't rely on one safeguard. Use network security, encrypted storage, and physical security together.
+Least Required Access: Only give users and services the bare minimum permissions needed to function.
+Secure Session Management: Protect session IDs using HttpOnly (prevents JS access), Secure (HTTPS only), and SameSite (prevents CSRF) flags.
+Rate Limiting: Protect resources from exhaustion (DoS) by capping requests per IP.
+
+In Transit: All sensitive data must be encrypted using TLS (Transport Layer Security) with modern ciphers. Legacy protocols like SSL or early versions of TLS should be disabled.
+At Rest: Data should be encrypted using strong symmetric encryption like AES-256. For passwords, one-way cryptographic hashes with "salting" and "peppering" are mandatory to prevent rainbow table attacks.
+
+Common Cryptographic Pitfalls
+Using Broken Algorithms: MD5 and SHA1 are no longer secure for digital signatures or password hashing because they are susceptible to collision attacks.
+Hardcoded Secrets: Storing API keys or encryption keys in git repositories.
+Lack of Salting: Hashing passwords without a unique salt allows attackers to use pre-computed tables to crack passwords instantly.
+Insufficient Entropy: Using weak random number generators for generating keys or tokens.
+
+Remediation Strategies
+Classify Data: Identify which data is sensitive according to privacy laws (GDPR, CCPA) and apply controls based on classification.
+Disable Legacy Protocols: Ensure web servers do not support older versions of TLS (1.0, 1.1) or weak cipher suites.
+Automated Scanning: Use Static Application Security Testing (SAST) tools to find hardcoded keys and weak cryptographic functions in the codebase.
+Key Rotation: Implement a lifecycle for cryptographic keys, ensuring they are rotated regularly and stored in a Secure Vault (e.g., AWS KMS, HashiCorp Vault).
+
+Without a salt, identical passwords produce identical hashes, so attackers can crack many at once with precomputed tables. Passwords should use a slow, salted algorithm like bcrypt or Argon2.
 
 ## Technology Stack 
 
