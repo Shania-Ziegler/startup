@@ -765,6 +765,26 @@ GraphQL allows the client to define the specific shape of the response to preven
 
 RPC is action-oriented, exposing server functions as individual endpoints (usually via POST) which tightly couples the client to the server's internal code. REST is resource-oriented, using unique, human-readable URLs and standard HTTP verbs (GET, POST, PUT, DELETE) to manage objects, making it highly compatible with native web caching infrastructure. GraphQL is data-oriented and uses a single endpoint where the client submits a custom query to fetch precisely the fields it needs in a single request, preventing over-fetching but shifting the processing burden and resource consumption to the server.
 
+RegExp Methods
+regex.test(string): Returns true or false.
+regex.exec(string): Returns an array of information or null. Essential for looping through global matches
+
+String Methods
+str.match(regex): Returns an array of matches.
+str.matchAll(regex): Returns an iterator of all matches, including capturing groups (requires g flag).
+str.replace(regex, replacement): Replaces matches with a string or the result of a function.
+str.search(regex): Returns the index of the first match, or -1.
+str.split(regex): Breaks a string into an array using the regex as a delimiter.
+
+Advanced Javascript Flags
+
+g Global Finds all matches rather than stopping after the first
+i Case sensetive Ignores case (e.g., /[a-z]/i matches "A").
+m	Multiline	^ and $ match start/end of lines, not just start/end of string.
+s	DotAll	Allows . to match newline characters (\n).
+u	Unicode	Enables full Unicode support and handles surrogate pairs.
+y	Sticky	Matches only from the index indicated by the lastIndex property.
+
 ## 502 errors (deployment)
 
 A 502 means Caddy got my request but the Node service behind it did not answer.
