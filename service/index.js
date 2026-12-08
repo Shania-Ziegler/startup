@@ -3,6 +3,7 @@ const cookieParser = require('cookie-parser');
 const bcrypt = require('bcryptjs');
 const uuid = require('uuid');
 const DB = require('./database');
+const { peerProxy } = require('./peerProxy');
 
 const app = express();
 const authCookieName = 'token';
@@ -207,7 +208,11 @@ app.use((_req, res) => {
 });
 
 DB.ready.then(() => {
-  app.listen(port, () => {
+  const httpService = app.listen(port, () => {
     console.log(`Quantum Sanctuary service listening on port ${port}`);
   });
+  peerProxy(httpService, port).catch((err) => {
+    console.error('Peer proxy error:', err);
+  });
 });
+
