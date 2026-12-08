@@ -1,45 +1,73 @@
-const handlers = [];
-let timer = null;
-const names = ['Ana', 'Ben', 'Miko', 'Rae'];
-const actions = [
-  'signed in',
-  'ran a sequence',
-  'cleared a sequence',
-  'finished a chamber',
-  'unlocked a journal entry',
-];
+const RECONNECT_INTERVAL = 3000;
 
-function pick(list) {
-  return list[Math.floor(Math.random() * list.length)];
-}
+const handlers = [];
+let socket = null;
+let reconnectTimer = null;
 
 function broadcast(event) {
   for (const handler of handlers) handler(event);
 }
 
-function startFeed() {
-  if (timer) return;
-  timer = setInterval(() => {
-    broadcast({ name: pick(names), action: pick(actions), at: new Date().toLocaleTimeString() });
-  }, 5000);
+function connect() {
+  if (socket || typeof window === 'undefined') return;
 }
 
-function stopFeed() {
-  clearInterval(timer);
-  timer = null;
+const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
+socket = new WebSocket('${protocol}://${window.location.host/ws');
+
+socket.onopen = () => {
+  broadcast({ name: 'The Sanctuary', action: 'is listening for other players', at: now() });
+};
+
+socket.onmessage = async (message) => {
+  try {
+    const text = typeof message.data == 'string' ? message.data : await message.data.text();
+    const event = JSON.parse(text);
+    if (event && typeof event.name == 'string' && typeof event.action == 'string') {
+      broadcast({ name: event.name, action: event.action, at: event.at || now() });
+    }
+  } catch (error) {
+    console.error('Could not read a chamber event:', error);
+  }
+};
+
+socket.oneerror = () => {
+
+};
+
+function disconnect() {
+  if (reconnectTimer) {
+    reconnectTimer = null;
+  }
+  if (socket) {
+    const closing = socket;
+    socket = null;
+    closing.close();
+  }
+}
+
+
+function now() {
+  return new Date().toLocaleTimeString();
 }
 
 export const ChamberNotifier = {
   addHandler(handler) {
     handlers.push(handler);
-    startFeed();
+    connect();
   },
+
   removeHandler(handler) {
     const index = handlers.indexOf(handler);
     if (index >= 0) handlers.splice(index, 1);
-    if (handlers.length === 0) stopFeed();
+    if (handlers.length === 0) disconnect();
   },
+
   announce(name, action) {
-    broadcast({ name, action, at: new Date().toLocaleTimeString() });
+    const event = { name, action, at: now() };
+    broadcast(event);
+    if (socket && socket.readyState === WebSocket.OPEN) {
+      socket.send(JSON.stringify(event));
+    }
   },
 };
