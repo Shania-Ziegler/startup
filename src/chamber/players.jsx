@@ -20,11 +20,6 @@ export function Players() {
     <aside className="together" aria-labelledby="players-title">
       <h3 id="players-title">Players</h3>
 
-      <ul className="inline-list players" aria-label="Players online">
-        <li>{userName || 'You'}</li>
-        <li>Bob</li>
-      </ul>
-
       <p className="hint-label" id="activity-label">Recent activity</p>
 
       <ul className="feed" aria-labelledby="activity-label" aria-live="polite">
